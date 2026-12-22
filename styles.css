@@ -1,0 +1,915 @@
+/* ==========================================================================
+   Tarjeta Navideña Biker — Andy Reyes · Kinetra Digital
+   Estética: Obsidian Noir + Crimson Biker + Festive Gold + Kinetra Tech
+   ========================================================================== */
+
+:root {
+  --bg-obsidian: #050507;
+  --bg-pure-black: #000000;
+  --surface-dark: rgba(16, 14, 18, 0.84);
+  --surface-border: rgba(255, 255, 255, 0.09);
+
+  --crimson: #e11d25;
+  --crimson-bright: #ff3b3f;
+  --crimson-glow: rgba(225, 29, 37, 0.45);
+  --amber: #f5b041;
+  --gold-soft: #ffe699;
+  --text-main: #f5f5f7;
+  --text-muted: #b3b5c0;
+
+  --kinetra-blue: #00a8e8;
+  --kinetra-navy: #0b1b3b;
+  --kinetra-green: #25d366;
+  --kinetra-ig: #e1306c;
+
+  --font-display: "Cinzel", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--bg-obsidian);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body.is-locked {
+  overflow: hidden;
+  height: 100dvh;
+}
+
+/* Canvas de partículas (nieve + chispas) */
+#fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* ==========================================================================
+   ESCENA 1: PORTADA KRAMPUS
+   ========================================================================== */
+
+.cover-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: var(--bg-obsidian);
+  overflow: hidden;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.85s ease;
+}
+
+.cover-stage.is-opening {
+  opacity: 0;
+  transform: scale(1.12);
+  pointer-events: none;
+}
+
+.cover-stage.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cover-backdrop {
+  position: absolute;
+  inset: -40px;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(225, 29, 37, 0.22), transparent 62%),
+    url("./assets/krampus-cover.jpg") center / cover no-repeat;
+  filter: blur(28px) brightness(0.32) saturate(1.15);
+  transform: scale(1.1);
+}
+
+.cover-frame {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  background: #040406;
+  box-shadow: 0 0 90px rgba(0, 0, 0, 0.95), 0 0 40px rgba(225, 29, 37, 0.16);
+}
+
+@media (min-width: 540px) {
+  .cover-frame {
+    height: min(92dvh, 860px);
+    border-radius: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+
+.cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  animation: krampusBreathe 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes krampusBreathe {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    transform: scale(1.06) translateY(-1.2%);
+  }
+}
+
+.cover-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 5, 7, 0.62) 0%, rgba(5, 5, 7, 0.08) 28%, rgba(5, 5, 7, 0.24) 56%, rgba(5, 5, 7, 0.88) 100%),
+    radial-gradient(circle at 50% 56%, rgba(225, 29, 37, 0.16), transparent 55%);
+  pointer-events: none;
+}
+
+.cover-header {
+  position: relative;
+  z-index: 2;
+  padding-top: max(22px, env(safe-area-inset-top));
+  text-align: center;
+}
+
+.cover-eyebrow {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(8, 8, 12, 0.58);
+  border: 1px solid rgba(245, 176, 65, 0.34);
+  backdrop-filter: blur(8px);
+  text-shadow: 0 0 12px rgba(245, 176, 65, 0.55);
+}
+
+/* Botón / Símbolo central sobre las cadenas de Krampus */
+.cover-center-action {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16vh;
+}
+
+.seal-button {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.seal-button:hover {
+  transform: scale(1.07);
+}
+
+.seal-button:active {
+  transform: scale(0.92);
+}
+
+.seal-button:focus-visible {
+  box-shadow: 0 0 0 4px rgba(245, 176, 65, 0.75);
+}
+
+.seal-pulse {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid rgba(225, 29, 37, 0.72);
+  box-shadow: 0 0 26px rgba(225, 29, 37, 0.65), inset 0 0 16px rgba(245, 176, 65, 0.35);
+  animation: sealRipple 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+.seal-pulse--delayed {
+  border-color: rgba(245, 176, 65, 0.55);
+  animation-delay: 1.2s;
+}
+
+@keyframes sealRipple {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.62);
+    opacity: 0;
+  }
+}
+
+.seal-ring-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 230, 153, 0.72);
+  animation: spinSlow 16s linear infinite;
+}
+
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.seal-core {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(160, 18, 24, 0.92), rgba(22, 6, 9, 0.95) 75%);
+  border: 2px solid rgba(255, 224, 138, 0.85);
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.8),
+    0 0 28px rgba(225, 29, 37, 0.65),
+    inset 0 2px 10px rgba(255, 230, 153, 0.35);
+}
+
+.seal-icon {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 0 10px rgba(245, 176, 65, 0.75));
+  animation: starFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes starFloat {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.08) rotate(8deg);
+  }
+}
+
+.seal-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.seal-label {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 18px rgba(225, 29, 37, 0.85);
+  animation: gentleBlink 2.2s ease-in-out infinite;
+}
+
+.seal-sublabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: rgba(255, 230, 153, 0.9);
+  background: rgba(8, 8, 12, 0.62);
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+}
+
+@keyframes gentleBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+.cover-footer {
+  position: relative;
+  z-index: 2;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  font-size: 0.82rem;
+  color: rgba(245, 245, 247, 0.78);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.cover-footer strong {
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   ESCENA 2: TARJETA ABIERTA
+   ========================================================================== */
+
+.card-stage {
+  position: relative;
+  z-index: 10;
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(64px, env(safe-area-inset-top) + 52px) 16px max(34px, env(safe-area-inset-bottom) + 20px);
+  background:
+    radial-gradient(ellipse 85% 45% at 50% 18%, rgba(225, 29, 37, 0.16), transparent 65%),
+    radial-gradient(ellipse 70% 40% at 50% 90%, rgba(0, 168, 232, 0.08), transparent 65%),
+    var(--bg-obsidian);
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition: opacity 0.8s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-stage.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Barra superior flotante */
+.top-controls {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 24px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 35;
+  pointer-events: none;
+}
+
+.ctrl-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(12, 12, 16, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.ctrl-pill:hover {
+  background: rgba(28, 24, 32, 0.9);
+  border-color: rgba(245, 176, 65, 0.42);
+  transform: translateY(-1px);
+}
+
+.ctrl-pill--audio.is-playing {
+  border-color: rgba(225, 29, 37, 0.5);
+  box-shadow: 0 0 18px rgba(225, 29, 37, 0.22);
+}
+
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.eq-bars span {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--amber);
+  transition: height 0.2s ease;
+}
+
+.ctrl-pill--audio.is-playing .eq-bars span {
+  animation: eqBounce 0.9s ease-in-out infinite;
+}
+
+.ctrl-pill--audio.is-playing .eq-bars span:nth-child(2) {
+  animation-delay: 0.18s;
+  background: var(--crimson-bright);
+}
+
+.ctrl-pill--audio.is-playing .eq-bars span:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.ctrl-pill--audio.is-playing .eq-bars span:nth-child(4) {
+  animation-delay: 0.54s;
+  background: var(--crimson-bright);
+}
+
+@keyframes eqBounce {
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 12px;
+  }
+}
+
+/* Contenedor principal de la tarjeta */
+.christmas-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: linear-gradient(180deg, #000000 0%, #050508 58%, #090b12 100%);
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.92),
+    0 0 42px rgba(225, 29, 37, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  padding: 18px 18px 24px;
+}
+
+.card-aura {
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 340px;
+  height: 180px;
+  background: radial-gradient(circle, rgba(225, 29, 37, 0.28), transparent 70%);
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   IMAGEN BIKER (ANDY REYES)
+   ========================================================================== */
+
+.hero-media {
+  position: relative;
+  margin: 0 auto 8px;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(225, 29, 37, 0.34), rgba(245, 176, 65, 0.12) 55%, transparent 72%);
+  filter: blur(24px);
+  animation: auraPulse 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes auraPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.hero-image-wrap {
+  position: relative;
+  width: 100%;
+  /* Recorta inteligentemente los márgenes negros superiores/inferiores de la imagen 472x1024 */
+  aspect-ratio: 1 / 1.06;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #000000;
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.card-stage.is-visible .hero-image-wrap {
+  animation: heroReveal 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+@keyframes heroReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(18px);
+    filter: brightness(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: brightness(1);
+  }
+}
+
+.hero-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 49%;
+  display: block;
+}
+
+.hero-edge-fade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, transparent 14%, transparent 86%, rgba(3, 3, 6, 0.92) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.32) 0%, transparent 10%, transparent 90%, rgba(0, 0, 0, 0.32) 100%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   MENSAJE NAVIDEÑO CON ANIMACIÓN DE CAÍDA DESDE ARRIBA Y REBOTE
+   ========================================================================== */
+
+.message-section {
+  position: relative;
+  text-align: center;
+  padding: 6px 10px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.message-badge {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 5px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(225, 29, 37, 0.22), rgba(245, 176, 65, 0.16));
+  border: 1px solid rgba(245, 176, 65, 0.36);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.message-text {
+  font-family: var(--font-body);
+  font-size: clamp(1.18rem, 4.4vw, 1.42rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #ffffff;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.drop-line {
+  display: block;
+}
+
+.krampus-highlight {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, #ff5454 0%, #f5b041 55%, #ffe699 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(225, 29, 37, 0.45));
+}
+
+.drop-emojis {
+  font-size: 1.85rem;
+  margin-top: 6px;
+  letter-spacing: 0.16em;
+  filter: drop-shadow(0 0 12px rgba(245, 176, 65, 0.5));
+}
+
+/* Estado inicial antes de caer */
+.drop-bounce {
+  opacity: 0;
+  transform: translateY(-130px) scale(0.94, 1.08);
+  will-change: transform, opacity;
+}
+
+/* Animación elástica: cae desde arriba y rebota al acomodarse */
+.card-stage.animate-text .drop-bounce {
+  animation: dropAndBounce 1.15s cubic-bezier(0.22, 0.61, 0.36, 1) var(--drop-delay, 0.3s) forwards;
+}
+
+@keyframes dropAndBounce {
+  0% {
+    opacity: 0;
+    transform: translateY(-135px) scale(0.92, 1.1);
+  }
+  18% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+    transform: translateY(15px) scale(1.05, 0.92);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-20px) scale(0.97, 1.04);
+  }
+  81% {
+    opacity: 1;
+    transform: translateY(8px) scale(1.02, 0.97);
+  }
+  91% {
+    opacity: 1;
+    transform: translateY(-5px) scale(0.99, 1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+/* Divisor ornamental */
+.message-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 72%;
+  max-width: 240px;
+  margin: 16px 0 14px;
+  opacity: 0;
+  transform: scaleX(0.3);
+  transition: opacity 0.6s ease 1.45s, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.45s;
+}
+
+.card-stage.animate-text .message-divider {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(225, 29, 37, 0.8), rgba(245, 176, 65, 0.85), transparent);
+}
+
+.divider-star {
+  font-size: 0.85rem;
+  color: var(--amber);
+  text-shadow: 0 0 10px rgba(245, 176, 65, 0.7);
+}
+
+/* Firma de Andy Reyes */
+.signature {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.signature-prefix {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.signature-name {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: linear-gradient(135deg, #ffffff 0%, #ffe699 48%, #ff4d4d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 12px rgba(225, 29, 37, 0.45));
+}
+
+.replay-bounce-btn {
+  margin-top: 2px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(245, 245, 247, 0.68);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.replay-bounce-btn:hover {
+  color: var(--gold-soft);
+  border-color: rgba(245, 176, 65, 0.38);
+  background: rgba(245, 176, 65, 0.08);
+}
+
+/* ==========================================================================
+   PIE PROMOCIONAL: KINETRA DIGITAL
+   ========================================================================== */
+
+.kinetra-footer {
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.kinetra-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 18px 16px 16px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(0, 168, 232, 0.14), transparent 68%),
+    rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 168, 232, 0.2);
+}
+
+.kinetra-promo-tag {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5cd3ff;
+  margin-bottom: 6px;
+}
+
+.kinetra-promo-copy {
+  font-size: 0.78rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+  max-width: 340px;
+  margin-bottom: 12px;
+}
+
+.kinetra-credit {
+  font-size: 0.78rem;
+  color: #d6dae6;
+  margin-bottom: 10px;
+  letter-spacing: 0.02em;
+}
+
+.kinetra-credit strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Contenedor claro para que el logotipo azul marino de Kinetra luzca nítido */
+.kinetra-logo-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(0, 168, 232, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 22px rgba(0, 168, 232, 0.18);
+  margin-bottom: 14px;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.kinetra-logo-pill:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 28px rgba(0, 168, 232, 0.34);
+}
+
+.kinetra-logo-img {
+  display: block;
+  width: 185px;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Botones pequeños: Web, Instagram y WhatsApp */
+.kinetra-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.kinetra-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background 0.22s ease,
+              border-color 0.22s ease,
+              box-shadow 0.22s ease;
+}
+
+.kinetra-btn:hover {
+  transform: translateY(-2px);
+}
+
+.kinetra-btn--web {
+  border-color: rgba(0, 168, 232, 0.42);
+  background: rgba(0, 168, 232, 0.14);
+  color: #b8ecff;
+}
+
+.kinetra-btn--web:hover {
+  background: rgba(0, 168, 232, 0.26);
+  box-shadow: 0 6px 18px rgba(0, 168, 232, 0.28);
+  color: #ffffff;
+}
+
+.kinetra-btn--ig {
+  border-color: rgba(225, 48, 108, 0.42);
+  background: linear-gradient(135deg, rgba(131, 58, 180, 0.22), rgba(225, 48, 108, 0.2), rgba(252, 176, 69, 0.18));
+  color: #ffd1e0;
+}
+
+.kinetra-btn--ig:hover {
+  background: linear-gradient(135deg, rgba(131, 58, 180, 0.36), rgba(225, 48, 108, 0.34), rgba(252, 176, 69, 0.28));
+  box-shadow: 0 6px 18px rgba(225, 48, 108, 0.28);
+  color: #ffffff;
+}
+
+.kinetra-btn--wa {
+  border-color: rgba(37, 211, 102, 0.44);
+  background: rgba(37, 211, 102, 0.15);
+  color: #b9ffd2;
+}
+
+.kinetra-btn--wa:hover {
+  background: rgba(37, 211, 102, 0.28);
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.28);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   ACCESIBILIDAD: MOVIMIENTO REDUCIDO
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-image,
+  .seal-pulse,
+  .seal-ring-outer,
+  .seal-icon,
+  .seal-label,
+  .hero-glow,
+  .ctrl-pill--audio.is-playing .eq-bars span {
+    animation: none !important;
+  }
+
+  .card-stage.animate-text .drop-bounce {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
